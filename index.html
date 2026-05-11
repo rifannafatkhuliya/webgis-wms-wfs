@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>WebGIS Kabupaten Bantul — WMS & WFS</title>
+
+  <!-- Leaflet -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600;700&family=Fraunces:ital,wght@0,600;0,800;1,400&display=swap" rel="stylesheet"/>
+
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════
+       SIDEBAR
+  ═══════════════════════════════════ -->
+  <aside id="sidebar">
+
+    <!-- Header -->
+    <div class="sidebar-header">
+      <div class="header-top">
+        <div class="logo-icon">🗺</div>
+        <div class="header-text">
+          <h1>WebGIS Bantul</h1>
+          <p class="tagline">Kabupaten Bantul, D.I. Yogyakarta</p>
+        </div>
+      </div>
+      <div class="source-badge">
+        Sumber: <a href="https://geoportal.bantulkab.go.id" target="_blank">geoportal.bantulkab.go.id</a>
+      </div>
+    </div>
+
+    <!-- ── Layer Control ── -->
+    <section class="panel-section">
+      <div class="section-title">
+        <span class="title-line"></span>
+        <span>Kendali Layer</span>
+        <span class="title-line"></span>
+      </div>
+
+      <!-- WMS Card -->
+      <div class="layer-card" id="card-wms">
+        <div class="layer-top">
+          <span class="badge wms">WMS</span>
+          <label class="switch">
+            <input type="checkbox" id="toggleWMS" checked/>
+            <span class="knob"></span>
+          </label>
+        </div>
+        <div class="layer-name">Batas Administrasi Bantul</div>
+        <div class="layer-sub">Peta raster wilayah kecamatan &amp; desa</div>
+        <div class="layer-dot wms-dot"></div>
+      </div>
+
+      <!-- WFS Card -->
+      <div class="layer-card" id="card-wfs">
+        <div class="layer-top">
+          <span class="badge wfs">WFS</span>
+          <label class="switch">
+            <input type="checkbox" id="toggleWFS" checked/>
+            <span class="knob"></span>
+          </label>
+        </div>
+        <div class="layer-name">Permukiman Kumuh 2020</div>
+        <div class="layer-sub">Data vektor sebaran kawasan kumuh</div>
+        <div class="layer-dot wfs-dot"></div>
+      </div>
+
+    </section>
+
+    <!-- ── CQL Filter (Bonus) ── -->
+    <section class="panel-section">
+      <div class="section-title">
+        <span class="title-line"></span>
+        <span>Filter Kecamatan <em class="bonus">BONUS</em></span>
+        <span class="title-line"></span>
+      </div>
+      <p class="hint">Filter WFS berdasarkan nama kecamatan.</p>
+
+      <select id="cqlSelect">
+        <option value="">— Semua Kecamatan —</option>
+        <option value="SEWON">Sewon</option>
+        <option value="BANTUL">Bantul</option>
+        <option value="KASIHAN">Kasihan</option>
+        <option value="JETIS">Jetis</option>
+        <option value="IMOGIRI">Imogiri</option>
+        <option value="PANDAK">Pandak</option>
+        <option value="SEDAYU">Sedayu</option>
+        <option value="BAMBANGLIPURO">Bambanglipuro</option>
+        <option value="PIYUNGAN">Piyungan</option>
+        <option value="PLERET">Pleret</option>
+      </select>
+
+      <div class="row-btn">
+        <button id="btnFilter" class="btn-primary">Terapkan</button>
+        <button id="btnReset" class="btn-ghost">Reset</button>
+      </div>
+    </section>
+
+    <!-- ── GetFeatureInfo (Bonus) ── -->
+    <section class="panel-section">
+      <div class="section-title">
+        <span class="title-line"></span>
+        <span>Info WMS <em class="bonus">BONUS</em></span>
+        <span class="title-line"></span>
+      </div>
+      <label class="toggle-row">
+        <input type="checkbox" id="toggleGFI"/>
+        <span class="toggle-label">Aktifkan GetFeatureInfo</span>
+      </label>
+      <p class="hint">Klik area di peta untuk mendapatkan atribut dari layer WMS.</p>
+    </section>
+
+    <!-- ── Bandingkan (Bonus) ── -->
+    <section class="panel-section">
+      <div class="section-title">
+        <span class="title-line"></span>
+        <span>Bandingkan <em class="bonus">BONUS</em></span>
+        <span class="title-line"></span>
+      </div>
+      <label class="toggle-row">
+        <input type="checkbox" id="toggleCompare"/>
+        <span class="toggle-label">Mode Perbandingan WMS vs WFS</span>
+      </label>
+      <p class="hint">Menampilkan WMS opacity penuh di atas WFS dengan outline merah.</p>
+    </section>
+
+    <!-- ── Info Panel (muncul saat klik WFS) ── -->
+    <section class="panel-section" id="attr-section" style="display:none">
+      <div class="section-title">
+        <span class="title-line"></span>
+        <span>Atribut Fitur</span>
+        <span class="title-line"></span>
+      </div>
+      <div id="attr-content"></div>
+    </section>
+
+    <div class="sidebar-footer">
+      <p>Data © <a href="https://geoportal.bantulkab.go.id" target="_blank">Geoportal Bantul</a></p>
+      <p>Peta dasar © <a href="https://openstreetmap.org" target="_blank">OpenStreetMap</a></p>
+      <p>Engine: <a href="https://leafletjs.com" target="_blank">Leaflet.js 1.9.4</a></p>
+    </div>
+  </aside>
+
+  <!-- ═══════════════════════════════════
+       MAP
+  ═══════════════════════════════════ -->
+  <main id="map-wrap">
+    <div id="map"></div>
+
+    <!-- Loading -->
+    <div id="overlay-loading">
+      <div class="spin-ring"></div>
+      <p>Memuat data WFS Bantul…</p>
+    </div>
+
+    <!-- Status bar bawah -->
+    <div id="statusbar">
+      <span id="st-coords">Arahkan kursor ke peta</span>
+      <span id="st-zoom">Zoom: 11</span>
+      <span id="st-count">WFS: —</span>
+      <span id="st-mode"></span>
+    </div>
+
+    <!-- GFI popup panel -->
+    <div id="gfi-panel" class="hidden">
+      <div class="gfi-head">
+        <span>📋 GetFeatureInfo — WMS</span>
+        <button id="closeGFI">✕</button>
+      </div>
+      <div id="gfi-body">Klik area di peta…</div>
+    </div>
+
+    <!-- Error toast -->
+    <div id="toast" class="hidden"></div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
